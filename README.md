@@ -60,29 +60,37 @@ O objetivo é duplo:
 - 🧪 Leitura de logs (`/var/log/auth.log`, `journald`) para tentativas de login.
 
 ### Backend / API
-- 🧪 **Go** (`net/http` + router leve) — mantém a mesma linguagem do agente.
-- 🧪 **REST + WebSocket/SSE** — consulta de histórico e atualização em tempo real.
+- ✅ **C# / .NET** com arquitetura **MVC** (Controllers → Services → Repositories; o frontend Angular faz o papel das Views).
+- 🧪 **REST + SignalR** — consulta de histórico e atualização em tempo real.
 
 ### Armazenamento
 - 🧪 **SQLite** no início (simples, zero configuração), com possibilidade de evoluir para um banco de séries temporais.
 
 ### Frontend (dashboards)
-- 🧪 **Angular** + **TypeScript**
+- ✅ **Angular** + **TypeScript**
+- 🧪 **PWA** — uso no celular, tablet (mesa ou parede) e mini telas.
 - 🧪 Biblioteca de gráficos (ex.: Apache ECharts ou Chart.js)
 
 ### Infraestrutura
 - 🧪 **Docker / Docker Compose** para empacotar e rodar o projeto
 - 🧪 **GitHub Actions** para build e testes (futuro)
 
-## 📁 Estrutura de pastas (proposta)
+## 📁 Estrutura de pastas
 
 ```
 open-sova/
-├── agent/      # agente coletor em Go
-├── api/        # backend / API de ingestão e consulta
-├── web/        # frontend dos dashboards
-├── deploy/     # Dockerfiles e docker-compose
-├── docs/       # decisões de arquitetura e anotações
+├── agent/              # agente coletor em Go
+│   ├── collector/      # CPU, memória, rede e containers
+│   ├── logs/           # tentativas de login
+│   └── sender/         # envio para a API
+├── api/                # API em C# / .NET
+│   ├── Controllers/    # recebem as requisições
+│   ├── Services/       # regras de negócio
+│   ├── Repositories/   # acesso ao banco
+│   └── Models/         # entidades
+├── web/                # frontend Angular
+├── deploy/             # Dockerfiles e docker-compose
+├── docs/               # decisões de arquitetura e anotações
 └── README.md
 ```
 
@@ -99,6 +107,11 @@ open-sova/
 - [ ] Conexões de rede
 - [ ] Visualização de containers
 - [ ] Alertas e histórico
+
+## 🖥️ Plataformas
+
+- **Primeiro:** servidores Ubuntu.
+- **Futuro:** outros sistemas (como Debian) e vários servidores ao mesmo tempo.
 
 ## 🚧 Status
 
