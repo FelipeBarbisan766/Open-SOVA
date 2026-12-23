@@ -8,23 +8,19 @@ import (
 	"strings"
 )
 
-// MemoryStats holds memory values in KiB.
 type MemoryStats struct {
 	Total     uint64
 	Available uint64
 }
 
-// Used returns the memory that is not available to new processes.
 func (stats MemoryStats) Used() uint64 {
 	return stats.Total - stats.Available
 }
 
-// UsagePercent returns the used memory as a percentage of the total.
 func (stats MemoryStats) UsagePercent() float64 {
 	return float64(stats.Used()) / float64(stats.Total) * 100
 }
 
-// ReadMemoryStats reads MemTotal and MemAvailable from /proc/meminfo.
 func ReadMemoryStats() (MemoryStats, error) {
 	file, err := os.Open("/proc/meminfo")
 	if err != nil {
