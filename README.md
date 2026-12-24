@@ -97,10 +97,10 @@ open-sova/
 ## 🗺️ Roadmap
 
 - [x] Definir a ideia e o escopo inicial
-- [ ] Criar o repositório e a estrutura de pastas
-- [ ] Fechar decisões de arquitetura e tecnologias
-- [ ] **MVP do agente:** coletar CPU e memória e imprimir no terminal
-- [ ] Enviar métricas do agente para a API
+- [x] Criar o repositório e a estrutura de pastas
+- [x] Fechar decisões de arquitetura e tecnologias
+- [x] **MVP do agente:** coletar CPU e memória e imprimir no terminal
+- [x] Enviar métricas do agente para a API
 - [ ] Persistir dados e expor endpoints de consulta
 - [ ] Primeiro dashboard: CPU e memória em tempo real
 - [ ] Coleta de logs de login e painel de acessos
