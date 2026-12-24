@@ -2,7 +2,7 @@
 
 > Dashboards open source para monitorar e entender o funcionamento de um servidor — construídos do zero, para aprender cada camada do caminho.
 
-![status](https://img.shields.io/badge/status-planejamento-yellow)
+![status](https://img.shields.io/badge/status-em%20desenvolvimento-blue)
 ![license](https://img.shields.io/badge/license-a%20definir-lightgrey)
 
 ## 💡 A ideia
@@ -61,10 +61,13 @@ O objetivo é duplo:
 
 ### Backend / API
 - ✅ **C# / .NET** com arquitetura **MVC** (Controllers → Services → Repositories; o frontend Angular faz o papel das Views).
-- 🧪 **REST + SignalR** — consulta de histórico e atualização em tempo real.
+- ✅ **.NET 10** (SDK 10.0.116).
+- ✅ **REST** — ingestão e consulta das métricas.
+- 🧪 **SignalR** — atualização em tempo real.
 
 ### Armazenamento
-- 🧪 **SQLite** no início (simples, zero configuração), com possibilidade de evoluir para um banco de séries temporais.
+- ✅ **SQLite** no início (simples, zero configuração), com possibilidade de evoluir para um banco de séries temporais.
+- ✅ **Entity Framework Core** — comunicação da API com o banco.
 
 ### Frontend (dashboards)
 - ✅ **Angular** + **TypeScript**
@@ -79,20 +82,56 @@ O objetivo é duplo:
 
 ```
 open-sova/
-├── agent/              # agente coletor em Go
-│   ├── collector/      # CPU, memória, rede e containers
-│   ├── logs/           # tentativas de login
-│   └── sender/         # envio para a API
-├── api/                # API em C# / .NET
-│   ├── Controllers/    # recebem as requisições
-│   ├── Services/       # regras de negócio
-│   ├── Repositories/   # acesso ao banco
-│   └── Models/         # entidades
-├── web/                # frontend Angular
-├── deploy/             # Dockerfiles e docker-compose
-├── docs/               # decisões de arquitetura e anotações
+├── agent/                  # agente coletor em Go
+│   ├── collector/          # cpu.go, memory.go, average.go
+│   ├── sender/             # sender.go, payload.go
+│   ├── testserver/         # servidor de teste para o envio
+│   ├── logs/               # tentativas de login (futuro)
+│   ├── go.mod
+│   └── main.go
+├── api/                    # API em C# / .NET
+│   ├── Controllers/        # MetricsController
+│   ├── Services/           # regras de negócio e interfaces
+│   ├── Repositories/       # acesso ao banco e interfaces
+│   ├── Data/               # AppDbContext
+│   ├── Models/             # request e entidade
+│   ├── Migrations/         # gerada pelo EF
+│   └── Program.cs
+├── web/                    # frontend Angular (futuro)
+├── deploy/                 # Dockerfiles e docker-compose (futuro)
+├── docs/                   # decisões de arquitetura e anotações
 └── README.md
 ```
+
+## ▶️ Como rodar
+
+### API
+
+Dentro de `open-sova/`:
+
+```bash
+dotnet tool restore
+dotnet tool run dotnet-ef database update --project api
+dotnet run --project api -- --urls http://0.0.0.0:5080
+```
+
+### Agente
+
+O agente deve enviar para `http://IP_DA_API:5080/api/metrics`.
+
+```bash
+cd agent
+go run .
+```
+
+> A API ainda não tem autenticação nem HTTPS: use somente na rede local.
+
+## 🔌 Endpoints
+
+| Método | Rota | Descrição |
+|---|---|---|
+| `POST` | `/api/metrics` | Recebe uma coleta do agente (responde 201) |
+| `GET` | `/api/metrics/latest` | Retorna a coleta mais recente |
 
 ## 🗺️ Roadmap
 
@@ -101,7 +140,8 @@ open-sova/
 - [x] Fechar decisões de arquitetura e tecnologias
 - [x] **MVP do agente:** coletar CPU e memória e imprimir no terminal
 - [x] Enviar métricas do agente para a API
-- [ ] Persistir dados e expor endpoints de consulta
+- [x] Persistir dados e consultar a última métrica
+- [ ] Endpoint de histórico e retenção de dados
 - [ ] Primeiro dashboard: CPU e memória em tempo real
 - [ ] Coleta de logs de login e painel de acessos
 - [ ] Conexões de rede
@@ -115,7 +155,7 @@ open-sova/
 
 ## 🚧 Status
 
-Projeto em **fase de planejamento**. Por enquanto estamos definindo arquitetura, tecnologias e escopo antes de escrever o código.
+**Em desenvolvimento.** O fluxo agente → API → SQLite já funciona com CPU e memória. Os próximos passos são o histórico das métricas e o primeiro dashboard.
 
 ## 🤝 Contribuindo
 
