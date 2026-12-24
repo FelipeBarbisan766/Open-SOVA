@@ -136,8 +136,8 @@ go run .
 ## 🗺️ Roadmap
 
 - [x] Definir a ideia e o escopo inicial
-- [ ] Criar o repositório e a estrutura de pastas
-- [ ] Fechar decisões de arquitetura e tecnologias
+- [x] Criar o repositório e a estrutura de pastas
+- [x] Fechar decisões de arquitetura e tecnologias
 - [x] **MVP do agente:** coletar CPU e memória e imprimir no terminal
 - [x] Enviar métricas do agente para a API
 - [x] Persistir dados e consultar a última métrica
