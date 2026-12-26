@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc;
 using OpenSova.Api.Models;
 using OpenSova.Api.Services;
@@ -20,5 +21,12 @@ public class MetricsController(IMetricService service) : ControllerBase
     {
         var metric = await service.GetLatestAsync(cancellationToken);
         return metric is null ? NotFound() : Ok(metric);
+    }
+    [HttpGet("history")]
+    public async Task<ActionResult<List<MetricHistoryPoint>>> GetHistory(
+        [FromQuery, Required] string hostname,
+        [FromQuery, Range(1, 24)] int hours = 24)
+    {
+        return Ok(await service.GetHistoryAsync(hostname, hours));
     }
 }

@@ -25,4 +25,6 @@ public class MetricService(IMetricRepository repository) : IMetricService
         MemoryUsedBytes = request.Memory.UsedBytes,
         MemoryUsedPercent = request.Memory.UsedPercent
     };
+    public Task<List<MetricHistoryPoint>> GetHistoryAsync(string hostname, int hours) =>
+        repository.GetHistoryAsync(hostname, DateTime.UtcNow.AddHours(-hours));
 }
