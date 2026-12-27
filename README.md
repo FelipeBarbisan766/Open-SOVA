@@ -141,7 +141,7 @@ go run .
 - [x] **MVP do agente:** coletar CPU e memória e imprimir no terminal
 - [x] Enviar métricas do agente para a API
 - [x] Persistir dados e consultar a última métrica
-- [ ] Endpoint de histórico e retenção de dados
+- [x] Endpoint de histórico e retenção de dados
 - [ ] Primeiro dashboard: CPU e memória em tempo real
 - [ ] Coleta de logs de login e painel de acessos
 - [ ] Conexões de rede
