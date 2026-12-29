@@ -1,0 +1,64 @@
+:host {
+  --bg: #eef2f1;
+  --text: #14241f;
+  --line: #b9c8c2;
+  --accent: #0b7a63;
+  --warn: #a33b12;
+  display: block;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :host {
+    --bg: #0f1a17;
+    --text: #dce8e3;
+    --line: #2c433b;
+    --accent: #4fd1ae;
+    --warn: #ff9a6b;
+  }
+}
+
+main {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: 2rem;
+  padding: 1.5rem;
+}
+
+header,
+footer {
+  grid-column: 1 / -1;
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+h1,
+h2,
+p {
+  margin: 0 0 .25rem;
+}
+
+h2 {
+  font-size: 1rem;
+}
+
+.value {
+  margin-block: 0.5rem;
+  font-size: clamp(3rem, 8vw, 5rem);
+  font-weight: 200;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.alert {
+  color: var(--warn);
+  font-weight: 600;
+}

@@ -1,0 +1,29 @@
+<main>
+  <header>
+    <h1>{{ metric()?.hostname ?? 'Open-SOVA' }}</h1>
+    <p role="status" [class.alert]="status() !== 'Ao vivo'">{{ status() }}</p>
+  </header>
+
+  @if (metric(); as current) {
+  <section>
+    <h2>CPU</h2>
+    <p class="value">{{ current.cpuUsagePercent | number: '1.1-1' }}%</p>
+    <p>Média móvel: {{ current.cpuAveragePercent | number: '1.1-1' }}%</p>
+    <app-history-chart label="CPU média por minuto" [points]="cpuPoints()" />
+  </section>
+
+  <section>
+    <h2>Memória</h2>
+    <p class="value">{{ current.memoryUsedPercent | number: '1.1-1' }}%</p>
+    <p>
+      {{ toGib(current.memoryUsedBytes) | number: '1.1-1' }} de
+      {{ toGib(current.memoryTotalBytes) | number: '1.1-1' }} GiB
+    </p>
+    <app-history-chart label="Memória média por minuto" [points]="memoryPoints()" />
+  </section>
+
+  @if (cpuPoints()[0]; as first) {
+  <footer>Histórico desde {{ first.time | date: 'dd/MM HH:mm' }}, escala de 0 a 100%</footer>
+  }
+  }
+</main>
