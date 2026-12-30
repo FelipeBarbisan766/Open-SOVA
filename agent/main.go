@@ -6,14 +6,16 @@ import (
 	"log"
 	"os"
 	"time"
+	"context"
 
 	"open-sova/agent/collector"
 	"open-sova/agent/sender"
+	"open-sova/agent/logs"
 )
 
 const (
 	defaultInterval = 2 * time.Second
-	defaultAPIURL   = "http://localhost:8080/api/metrics"
+	defaultAPIURL   = "http://192.168.76.50:5080/api/metrics"
 	bytesPerKib     = 1024
 	kibPerMib       = 1024
 	averageWindow   = 5
@@ -43,6 +45,23 @@ func main() {
 
 	ticker := time.NewTicker(*interval)
 	defer ticker.Stop()
+
+	follower := logs.Follower{
+		CursorPath: "login.cursor",
+		RetryDelay: 5 * time.Second,
+		Deliver: func(_ context.Context, event logs.LoginEvent) error {
+			fmt.Printf("LOGIN %s | %s | user=%s | ip=%s | success=%t\n",
+				event.OccurredAtUtc.Local().Format("02/01 15:04:05"),
+				event.Service, event.Username, event.SourceIp, event.IsSuccess)
+			return nil
+		},
+	}
+
+	go func() {
+		if err := follower.Run(context.Background()); err != nil {
+			log.Println("login follower:", err)
+		}
+	}()
 
 	for range ticker.C {
 		currentCPU, err := collector.ReadCPUTimes()

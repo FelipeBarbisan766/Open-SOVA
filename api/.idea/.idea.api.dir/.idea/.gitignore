@@ -15,3 +15,13 @@
 /contentModel.xml
 /projectSettingsUpdater.xml
 /.idea.api.iml
+
+/bin/
+.bin
+./bin
+bin
+
+obj
+/obj
+.obj
+./obj
