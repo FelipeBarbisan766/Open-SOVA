@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("OpenSova.Api")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+c174ac4c8de4b053a73b31d830b2e561649e37ab")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+a3c2da13c059f1f0528c3d958a2d97667298435d")]
 [assembly: System.Reflection.AssemblyProductAttribute("OpenSova.Api")]
 [assembly: System.Reflection.AssemblyTitleAttribute("OpenSova.Api")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

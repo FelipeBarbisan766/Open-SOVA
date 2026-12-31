@@ -13,6 +13,9 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 
 builder.Services.AddScoped<IMetricRepository, MetricRepository>();
 builder.Services.AddScoped<IMetricService, MetricService>();
+builder.Services.AddScoped<ILoginEventRepository, LoginEventRepository>();
+builder.Services.AddScoped<ILoginEventService, LoginEventService>();
+builder.Services.AddHostedService<RetentionCleanupService>();
 
 builder.Services.AddCors(options =>
     options.AddPolicy("Dashboard", policy => policy
