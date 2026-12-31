@@ -19,11 +19,13 @@ const (
 	bytesPerKib     = 1024
 	kibPerMib       = 1024
 	averageWindow   = 5
+	defaultLoginAPIURL = "http://192.168.76.50:5080/api/login-events"
 )
 
 func main() {
 	interval := flag.Duration("interval", defaultInterval, "collect and send interval")
 	apiURL := flag.String("api-url", defaultAPIURL, "metrics endpoint")
+	loginAPIURL := flag.String("login-api-url", defaultLoginAPIURL, "login events endpoint")
 	flag.Parse()
 
 	if *interval <= 0 {
@@ -46,15 +48,12 @@ func main() {
 	ticker := time.NewTicker(*interval)
 	defer ticker.Stop()
 
+	loginSender := sender.NewLoginEventSender(*loginAPIURL)
+
 	follower := logs.Follower{
 		CursorPath: "login.cursor",
 		RetryDelay: 5 * time.Second,
-		Deliver: func(_ context.Context, event logs.LoginEvent) error {
-			fmt.Printf("LOGIN %s | %s | user=%s | ip=%s | success=%t\n",
-				event.OccurredAtUtc.Local().Format("02/01 15:04:05"),
-				event.Service, event.Username, event.SourceIp, event.IsSuccess)
-			return nil
-		},
+		Deliver:    loginSender.Send,
 	}
 
 	go func() {
