@@ -142,8 +142,8 @@ go run .
 - [x] Enviar métricas do agente para a API
 - [x] Persistir dados e consultar a última métrica
 - [x] Endpoint de histórico e retenção de dados
-- [ ] Primeiro dashboard: CPU e memória em tempo real
-- [ ] Coleta de logs de login e painel de acessos
+- [x] Primeiro dashboard: CPU e memória em tempo real
+- [x] Coleta de logs de login e painel de acessos
 - [ ] Conexões de rede
 - [ ] Visualização de containers
 - [ ] Alertas e histórico
