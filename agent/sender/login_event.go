@@ -61,5 +61,8 @@ func (s *LoginEventSender) Send(ctx context.Context, event logs.LoginEvent) erro
 	if response.StatusCode < 200 || response.StatusCode >= 300 {
 		return fmt.Errorf("unexpected status: %s", response.Status)
 	}
+
+	log.Printf("login event sent: %s user=%s success=%t", event.Service, event.Username, event.IsSuccess)
+
 	return nil
 }
