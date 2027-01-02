@@ -142,11 +142,26 @@ go run .
 - [x] Enviar métricas do agente para a API
 - [x] Persistir dados e consultar a última métrica
 - [x] Endpoint de histórico e retenção de dados
-- [ ] Primeiro dashboard: CPU e memória em tempo real
-- [ ] Coleta de logs de login e painel de acessos
+- [x] Primeiro dashboard: CPU e memória em tempo real
+- [x] Coleta de logs de login e painel de acessos
 - [ ] Conexões de rede
 - [ ] Visualização de containers
 - [ ] Alertas e histórico
+
+## 💭 Ideias para o futuro
+
+### Nome dos programas em cada porta
+
+Hoje o agente roda sem `sudo` e mostra o usuário dono de cada porta e o serviço **provável**, deduzido pelo número dela.
+
+Para obter o nome real do programa, a ideia é criar um **ajudante pequeno, executado como root**:
+
+- roda periodicamente no próprio servidor (ex.: um timer do systemd);
+- grava em um arquivo a lista de portas e programas;
+- não recebe nenhum dado ou comando pela rede;
+- o agente continua sem `sudo` e apenas lê o arquivo.
+
+No site, os nomes poderiam aparecer em um botão, sem pedir a senha de sudo.
 
 ## 🖥️ Plataformas
 
