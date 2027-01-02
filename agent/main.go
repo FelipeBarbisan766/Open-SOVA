@@ -1,24 +1,24 @@
 package main
 
 import (
+	"context"
 	"flag"
 	"fmt"
 	"log"
 	"os"
 	"time"
-	"context"
 
 	"open-sova/agent/collector"
-	"open-sova/agent/sender"
 	"open-sova/agent/logs"
+	"open-sova/agent/sender"
 )
 
 const (
-	defaultInterval = 2 * time.Second
-	defaultAPIURL   = "http://192.168.76.50:5080/api/metrics"
-	bytesPerKib     = 1024
-	kibPerMib       = 1024
-	averageWindow   = 5
+	defaultInterval    = 2 * time.Second
+	defaultAPIURL      = "http://192.168.76.50:5080/api/metrics"
+	bytesPerKib        = 1024
+	kibPerMib          = 1024
+	averageWindow      = 5
 	defaultLoginAPIURL = "http://192.168.76.50:5080/api/login-events"
 )
 
@@ -50,6 +50,10 @@ func main() {
 
 	loginSender := sender.NewLoginEventSender(*loginAPIURL)
 
+	networkCollector := collector.NewNetworkCollector()
+
+	reporter := &connectionReporter{}
+
 	follower := logs.Follower{
 		CursorPath: "login.cursor",
 		RetryDelay: 5 * time.Second,
@@ -75,6 +79,14 @@ func main() {
 			continue
 		}
 
+		// A network failure must not discard the CPU and memory sample.
+		networkRates, err := networkCollector.Collect()
+		if err != nil {
+			log.Printf("collect network: %v", err)
+		}
+
+		reporter.Report()
+
 		payload := sender.Payload{
 			Hostname:    hostname,
 			CollectedAt: time.Now().UTC(),
@@ -86,6 +98,7 @@ func main() {
 				UsedBytes:   uint64(memory.Used()) * bytesPerKib,
 				UsedPercent: memory.UsagePercent(),
 			},
+			NetworkInterfaces: toNetworkMetrics(networkRates),
 		}
 		payload.CPU.AveragePercent = cpuAverage.Add(payload.CPU.UsagePercent)
 		previousCPU = currentCPU
@@ -96,9 +109,30 @@ func main() {
 			payload.Memory.UsedPercent,
 			memory.Used()/kibPerMib,
 			memory.Total/kibPerMib)
+		for _, rate := range networkRates {
+			fmt.Printf("%s: down %.1f KB/s, up %.1f KB/s\n",
+				rate.InterfaceName,
+				rate.ReceivedBytesPerSecond/1024,
+				rate.SentBytesPerSecond/1024)
+		}
 
 		if err := metricsSender.Send(payload); err != nil {
 			log.Printf("sample dropped: %v", err)
 		}
 	}
+}
+
+// toNetworkMetrics always returns a non-nil slice, so the JSON carries [] instead of null.
+func toNetworkMetrics(rates []collector.NetworkRate) []sender.NetworkInterfaceMetrics {
+	metrics := make([]sender.NetworkInterfaceMetrics, 0, len(rates))
+
+	for _, rate := range rates {
+		metrics = append(metrics, sender.NetworkInterfaceMetrics{
+			InterfaceName:          rate.InterfaceName,
+			ReceivedBytesPerSecond: rate.ReceivedBytesPerSecond,
+			SentBytesPerSecond:     rate.SentBytesPerSecond,
+		})
+	}
+
+	return metrics
 }
